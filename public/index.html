@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Job Application & Interview Tracker</title>
+  <style>
+    :root { --ink:#172333; --muted:#5c6878; --bg:#f6f8fb; --card:#fff; --line:#e1e7ef; --blue:#245b86; --teal:#1d817d; }
+    * { box-sizing:border-box; }
+    body { margin:0; background:var(--bg); color:var(--ink); font:15px/1.6 system-ui, -apple-system, sans-serif; }
+    .container { width:min(1020px, calc(100% - 32px)); margin:30px auto; }
+    h1 { margin:0 0 4px; letter-spacing:-.03em; }
+    .sub { color:var(--muted); margin:0 0 20px; }
+    .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; margin-bottom:18px; }
+    .grid { display:grid; grid-template-columns:1fr 1fr; gap:18px; }
+    .kpis { display:grid; grid-template-columns:repeat(4, 1fr); gap:14px; margin-bottom:18px; }
+    .kpi { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:16px; }
+    .kpi span { display:block; font-size:.78rem; font-weight:700; color:var(--muted); text-transform:uppercase; }
+    .kpi strong { display:block; font-size:1.6rem; margin-top:4px; }
+    label { display:block; font-size:.85rem; font-weight:600; margin:10px 0 4px; }
+    input, select, textarea { width:100%; padding:9px 11px; border:1px solid var(--line); border-radius:8px; font:inherit; }
+    button { margin-top:12px; padding:9px 16px; border:1px solid var(--blue); border-radius:999px; background:var(--blue); color:#fff; font-weight:650; cursor:pointer; font-size:.9rem; }
+    button.alt { background:transparent; color:var(--blue); }
+    button.danger { background:transparent; color:#b91c1c; border-color:#b91c1c; padding:5px 10px; margin:0; font-size:.8rem; }
+    .toolbar { display:flex; gap:10px; flex-wrap:wrap; margin-bottom:12px; }
+    .toolbar input { flex:1; min-width:200px; }
+    .toolbar select { width:180px; }
+    table { width:100%; border-collapse:collapse; font-size:.9rem; }
+    th, td { text-align:left; padding:10px 8px; border-bottom:1px solid var(--line); vertical-align:middle; }
+    th { font-size:.78rem; text-transform:uppercase; color:var(--muted); }
+    .hidden { display:none; }
+    .msg { color:#b91c1c; font-size:.88rem; margin-top:8px; }
+    @media (max-width:760px) { .grid, .kpis { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px;margin-bottom:16px">
+      <div>
+        <h1>Job Application Tracker</h1>
+        <p class="sub" style="margin:0">Track applications, interview stages, and offers.</p>
+      </div>
+      <div id="user-bar" class="hidden">
+        <span id="user-name" style="font-weight:650;margin-right:10px"></span>
+        <button type="button" class="alt" id="logout-btn" style="margin:0">Log out</button>
+      </div>
+    </div>
+
+    <div id="auth-view" class="grid">
+      <div class="card">
+        <h2>Log In</h2>
+        <form id="login-form">
+          <label>Email</label><input id="l-email" type="email" required />
+          <label>Password</label><input id="l-pass" type="password" required />
+          <button type="submit">Log In</button>
+        </form>
+        <div id="l-msg" class="msg"></div>
+      </div>
+
+      <div class="card">
+        <h2>Create Account</h2>
+        <form id="register-form">
+          <label>Full Name</label><input id="r-name" required />
+          <label>Email</label><input id="r-email" type="email" required />
+          <label>Password (6+ chars)</label><input id="r-pass" type="password" minlength="6" required />
+          <button type="submit" style="background:var(--teal);border-color:var(--teal)">Register</button>
+        </form>
+        <div id="r-msg" class="msg"></div>
+      </div>
+    </div>
+
+    <div id="app-view" class="hidden">
+      <div class="kpis">
+        <div class="kpi"><span>Applied</span><strong id="cnt-Applied">0</strong></div>
+        <div class="kpi"><span>Interview</span><strong id="cnt-Interview">0</strong></div>
+        <div class="kpi"><span>Offer</span><strong id="cnt-Offer">0</strong></div>
+        <div class="kpi"><span>Rejected</span><strong id="cnt-Rejected">0</strong></div>
+      </div>
+
+      <div class="card">
+        <h2>Add Application</h2>
+        <form id="add-app-form">
+          <div class="grid">
+            <div><label>Company</label><input id="a-company" required placeholder="e.g. Paystack" /></div>
+            <div><label>Role</label><input id="a-role" required placeholder="e.g. Junior Node.js Developer" /></div>
+            <div><label>Status</label>
+              <select id="a-status">
+                <option value="Applied">Applied</option>
+                <option value="Interview">Interview</option>
+                <option value="Offer">Offer</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </div>
+            <div><label>Applied Date</label><input id="a-date" type="date" required /></div>
+          </div>
+          <label>Job URL (optional)</label><input id="a-url" type="url" placeholder="https://..." />
+          <label>Notes (optional)</label><textarea id="a-notes" rows="2" placeholder="Recruiter name, interview date, etc."></textarea>
+          <button type="submit">Save Application</button>
+        </form>
+      </div>
+
+      <div class="card">
+        <h2>My Applications</h2>
+        <div class="toolbar">
+          <input id="search-q" placeholder="Search company or role..." />
+          <select id="filter-status">
+            <option value="">All statuses</option>
+            <option value="Applied">Applied</option>
+            <option value="Interview">Interview</option>
+            <option value="Offer">Offer</option>
+            <option value="Rejected">Rejected</option>
+          </select>
+        </div>
+        <table>
+          <thead><tr><th>Company</th><th>Role</th><th>Date</th><th>Status</th><th>Notes</th><th></th></tr></thead>
+          <tbody id="apps-body"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
